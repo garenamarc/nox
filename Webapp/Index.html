@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0612">
+<title>SHADOW PASS</title>
+<style>
+:root{--bg:#0a0612;--card:rgba(255,255,255,.055);--bd:rgba(200,170,255,.16);--tx:#f5f3f8;--mu:#a79cc4;--mv:#9b5cf6;--mv2:#c084fc;--rd:#ff4d6d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+html,body{height:100%}
+body{color:var(--tx);background:radial-gradient(circle at 20% 0%,#2a1457 0,var(--bg) 55%,#05030a 100%);min-height:100dvh;overflow-x:hidden}
+.glass{position:relative;background:linear-gradient(150deg,rgba(155,92,246,.14),rgba(255,255,255,.03));backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--bd);border-radius:24px;box-shadow:inset 0 1px 1px rgba(255,255,255,.14),0 14px 34px rgba(0,0,0,.5)}
+#gate{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+#gate .mark{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-weight:900;font-size:1.5rem;background:linear-gradient(135deg,var(--mv2),var(--mv));color:#0a0612;margin-bottom:18px;box-shadow:0 0 34px rgba(155,92,246,.45)}
+#gate h1{font-size:1.5rem;letter-spacing:2px;margin-bottom:6px}
+#gate p{color:var(--mu);font-size:.9rem;max-width:320px;margin-bottom:26px;line-height:1.5}
+#gateErr{margin-top:14px;display:none}
+#app{display:none;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:900;color:#0a0612;background:linear-gradient(135deg,var(--mv2),var(--mv))}
+.brand h1{font-size:.95rem;letter-spacing:1.6px}.brand p{font-size:.68rem;color:var(--mu)}
+.icons{display:flex;gap:7px}
+.ic{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:rgba(255,255,255,.05);color:var(--tx);font-size:1rem;cursor:pointer}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:var(--rd);color:#fff;font-size:.62rem;font-weight:800;display:none;place-items:center;padding:0 4px}
+.badge.on{display:grid}
+.wrap{max-width:680px;margin:0 auto}
+.panel{display:none}.panel.on{display:block;animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.sec{padding:20px;margin-bottom:14px}
+h2{font-size:1.28rem;line-height:1.25;margin-bottom:8px}h3{font-size:.98rem;margin-bottom:4px}
+.eyebrow{font-size:.66rem;letter-spacing:1.6px;text-transform:uppercase;color:var(--mv2);font-weight:800}
+.mu{color:var(--mu);font-size:.85rem;line-height:1.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vip{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(155,92,246,.14);border:1px solid rgba(155,92,246,.4);font-size:.8rem;color:#eadcff}
+.catsec{margin-bottom:16px}
+.catsec h3{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:1.02rem}
+.cat{padding:16px;border-radius:20px;margin-bottom:10px}
+.cat .name{font-weight:800;font-size:1.02rem}
+.cat .desc{color:var(--mu);font-size:.82rem;margin:5px 0 10px;line-height:1.5}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:9px 13px;border-radius:14px;background:var(--card);border:1px solid var(--bd);font-size:.8rem;font-weight:700;cursor:pointer}
+.opt b{color:#fff;margin-left:5px;font-weight:800}
+.opt.added{background:linear-gradient(135deg,var(--mv2),var(--mv));color:#fff;border-color:transparent}.opt.added b{color:#fff}
+.btn{display:block;width:100%;margin-top:12px;padding:14px 18px;border:0;border-radius:16px;font-weight:800;font-size:.9rem;text-align:center;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--mv2),var(--mv));box-shadow:0 8px 22px rgba(155,92,246,.35)}
+.btn.rd{background:linear-gradient(135deg,#ff6b84,var(--rd))}
+.btn.gh{background:transparent;border:1px solid var(--bd);color:var(--tx);box-shadow:none}
+a.btn{text-decoration:none}
+.btn.sm{display:inline-block;width:auto;margin:0;padding:8px 14px;font-size:.78rem}
+.btn:disabled{opacity:.5}
+.al{display:none;margin-top:10px;padding:11px 13px;border-radius:14px;font-size:.84rem}.al.show{display:block}
+.al.ok{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:var(--tx)}.al.er{background:rgba(255,77,109,.14);border:1px solid var(--rd);color:#ffd2db}
+label{display:block;font-size:.76rem;color:var(--mu);margin:12px 0 6px}
+input,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--bd);background:rgba(255,255,255,.05);color:var(--tx);font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--mv2)}
+.nat{margin-top:12px;padding:13px 15px;border-radius:16px;background:var(--card);border:1px dashed var(--bd)}
+.nat b{font-size:1.05rem;color:var(--mv2)}
+.item{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--bd);margin-bottom:9px}
+.b{padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:800}
+.s-to_verify{background:rgba(255,255,255,.1);color:var(--mu)}.s-approved{background:rgba(155,92,246,.2);color:var(--mv2)}
+.s-delivered{background:rgba(155,92,246,.3);color:#fff}.s-rejected{background:rgba(255,77,109,.14);color:#ffb3bb}
+.key{margin-top:9px;padding:11px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--bd);font-family:ui-monospace,Menlo,monospace;font-size:.8rem;word-break:break-all}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lk{padding:8px 13px;border-radius:12px;background:linear-gradient(135deg,var(--mv2),var(--mv));color:#fff;text-decoration:none;font-size:.76rem;font-weight:800;border:0;cursor:pointer}
+.lk.v{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+details.fq{padding:14px 16px;border-radius:16px;background:var(--card);margin-bottom:8px}
+details.fq summary{cursor:pointer;font-weight:700;font-size:.88rem}details.fq p{margin-top:8px;color:var(--mu);font-size:.8rem;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:9}
+.dock{display:flex;gap:4px;padding:7px;border-radius:30px}
+.nb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:60px;padding:7px 2px;border:0;background:transparent;color:var(--mu);border-radius:20px;cursor:pointer}
+.nb .ci{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:1rem;background:transparent}
+.nb span{font-size:.58rem;font-weight:700}
+.nb.on{color:#fff}.nb.on .ci{background:linear-gradient(135deg,var(--mv2),var(--mv))}
+.nb .badge2{position:absolute;top:0;right:4px;min-width:15px;height:15px;border-radius:99px;background:var(--rd);color:#fff;font-size:.58rem;font-weight:800;display:none;place-items:center;padding:0 3px}
+.nb .badge2.on{display:grid}
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.62)}
+.sheet.on{display:block}
+.sheet .box{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));max-height:80dvh;overflow:auto;padding:18px;animation:up .3s both}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.cartline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.cartline button{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:10px;width:28px;height:28px;cursor:pointer}
+.foot{font-size:.68rem;color:var(--mu);text-align:center;line-height:1.5;margin-top:4px;padding:0 6px}
+.hid{display:none!important}
+.pf-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pf-av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--mv2),var(--mv));display:grid;place-items:center;font-weight:900;color:#fff;font-size:1.2rem}
+</style>
+</head>
+<body>
+
+<div id="gate">
+<div class="mark">SP</div>
+<h1>SHADOW PASS</h1>
+<p>Pass Panel, VPN et Bot WhatsApp optimisés pour une connexion plus stable. Connecte-toi avec Google pour commander et suivre tes livraisons.</p>
+<div id="gbtn"></div>
+<p id="gateErr" class="al er"></p>
+</div>
+
+<div id="app">
+<header class="glass">
+<div class="brand"><div class="logo">SP</div><div><h1>SHADOW PASS</h1><p id="hello">Pass Panel · VPN · Bot WhatsApp</p></div></div>
+<div class="icons">
+<button class="ic" id="bPro">👤</button>
+<button class="ic" id="bCart">🛒<span class="badge" id="cartBdgTop">0</span></button>
+<button class="ic" id="bBell">🔔<span class="badge" id="bdg">0</span></button>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel on" id="pAccueil">
+<div class="glass sec"><span class="eyebrow">Boutique officielle</span>
+<h2 style="margin-top:8px">Pass Panel, VPN & Bot WhatsApp</h2>
+<p class="mu">Des VPN optimisés : fichiers plus légers, connexion plus stable, moins de chauffe sur ton appareil. Paie par NatCash, reçois ta livraison une fois le paiement vérifié.</p>
+<div id="ann" class="vip hid"></div>
+<div class="vip">⭐ Les clients qui achètent un <b>VPN VIP Pro</b> (Android ou iPhone) reçoivent une invitation à notre channel privé avec des annonces exclusives.</div>
+<button class="btn" data-nav="Commandes">Voir les produits</button></div>
+</section>
+
+<section class="panel" id="pCommandes">
+<div class="glass sec"><div class="row"><h3>Nos produits</h3><span class="eyebrow">NatCash</span></div>
+<p class="mu" style="margin-bottom:12px">Touche une durée pour l'ajouter au panier.</p>
+<div id="cats"></div></div>
+<div class="glass sec"><div class="row"><h3>Mes commandes</h3><button class="btn gh sm" id="bRf">Actualiser</button></div>
+<p class="mu" id="sumL" style="margin:4px 0 10px">0 commande · 0 HTG payé</p><div id="ol"></div></div>
+</section>
+
+<section class="panel" id="pCadeau">
+<div class="glass sec"><div class="row"><h3>🎁 Cadeau Pass</h3><span class="eyebrow">Offres gratuites</span></div>
+<p class="mu">Récupère les cadeaux publiés par l'administrateur : produits offerts, bonus et accès gratuits.</p><div id="gl" style="margin-top:10px"></div></div>
+</section>
+
+<section class="panel" id="pAnnonce">
+<div class="glass sec"><div class="row"><h3>📢 Annonces</h3></div>
+<p class="mu">L'historique des annonces publiées par SHADOW PASS.</p><div id="anl" style="margin-top:10px"></div></div>
+</section>
+
+<section class="panel" id="pSupport">
+<div class="glass sec"><h3>🛟 Support</h3>
+<p class="mu">Un souci avec une commande, une installation ou une activation ? Écris-nous directement sur Telegram.</p>
+<a class="btn" id="tgLink" target="_blank" rel="noopener">✈️ Contacter le support Telegram</a>
+<div id="tutoBox" class="hid" style="margin-top:12px"><a class="btn gh" id="tutoLink" target="_blank" rel="noopener">▶ Voir le tutoriel général</a></div>
+<p class="mu" id="supportNote" style="margin-top:12px"></p></div>
+<div class="glass sec"><h3>❓ Questions fréquentes</h3>
+<details class="fq"><summary>Combien de temps pour recevoir ma livraison ?</summary><p>Après vérification et approbation de ton paiement, l'administrateur prépare ta livraison et te prévient dès qu'elle est prête.</p></details>
+<details class="fq"><summary>Comment payer ?</summary><p>Envoie le montant exact au numéro NatCash affiché dans ton panier, puis indique le code de transaction à 12 chiffres et une capture d'écran du paiement.</p></details>
+<details class="fq"><summary>Le nom du destinataire NatCash est « Inconnu », c'est normal ?</summary><p>Oui, c'est le numéro professionnel de SHADOW PASS. Vérifie seulement que le numéro correspond.</p></details>
+<details class="fq"><summary>Pourquoi les VPN n'ont pas de « clé » mais une « version » ?</summary><p>Les VPN fonctionnent par mises à jour plutôt que par clé fixe : si tu rachètes le même format, tu reçois la même version ; si tu passes à une offre supérieure, tu reçois la version correspondante.</p></details></div>
+</section>
+</main>
+</div>
+
+<nav class="hid" id="navbar"><div class="glass dock">
+<button class="nb on" data-nav="Accueil"><span class="ci">🏠</span><span>Accueil</span></button>
+<button class="nb" data-nav="Commandes"><span class="ci">🛒</span><span>Commandes</span></button>
+<button class="nb" data-nav="Cadeau"><span class="ci">🎁</span><span>Cadeau</span></button>
+<button class="nb" data-nav="Annonce"><span class="ci">📢</span><span>Annonce</span></button>
+<button class="nb" data-nav="Support"><span class="ci">🛟</span><span>Support</span></button>
+</div></nav>
+
+<div class="sheet" id="shN"><div class="glass box"><div class="row"><h3>🔔 Notifications</h3><button class="btn gh sm" id="bRead">Tout marquer lu</button></div><div id="nl" style="margin-top:10px"></div></div></div>
+
+<div class="sheet" id="shP"><div class="glass box"><h3>👤 Mon profil</h3>
+<div class="pf-row" style="margin-top:14px"><div class="pf-av" id="pfAv"></div><div><div id="pfName" style="font-weight:800"></div><div class="mu" id="pfEmail" style="font-size:.78rem"></div></div></div>
+<button class="btn rd" id="bOut">Se déconnecter</button></div></div>
+
+<div class="sheet" id="shC"><div class="glass box">
+<h3>🛒 Mon panier</h3><div id="cartLines" style="margin-top:8px"></div>
+<p class="row" style="margin-top:12px"><span class="mu">Total</span><b id="cartTotal" style="font-size:1.1rem;color:var(--mv2)">0 HTG</b></p>
+<div class="nat"><div class="mu" style="font-size:.74rem">Paie exactement ce montant au numéro NatCash</div><b id="nat"></b>
+<p class="mu" style="margin-top:6px;font-size:.74rem">Nom du destinataire : <b style="color:var(--tx)">Inconnu</b> — c'est normal, c'est notre numéro professionnel.</p></div>
+<form id="of"><label for="tc">Code de transaction (12 chiffres)</label><input id="tc" inputmode="numeric" maxlength="12" placeholder="123456789012" required>
+<label for="ss">Capture d'écran du paiement</label><input id="ss" type="file" accept="image/*" required>
+<button class="btn rd" id="bOrd" type="submit">Valider la commande</button></form><div id="oa" class="al"></div>
+</div></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const $=id=>document.getElementById(id),TK="sp3_token",DK="sp3_dev",CK="sp3_cart";
+const SL={to_verify:"En vérification",approved:"Approuvée",delivered:"Livrée",rejected:"Refusée"};
+const CATI={panel:"🛡",vpn:"🌐",whatsapp:"💬",custom:"✨"};
+let cfg=null,me=null,cart=JSON.parse(localStorage.getItem(CK)||"[]");
+const dev=()=>{let d=localStorage.getItem(DK);if(!d){d="sp3_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(DK,d)}return d};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
+const say=(el,m,t="ok")=>{el.textContent=m;el.className="al show "+t};
+const saveCart=()=>localStorage.setItem(CK,JSON.stringify(cart));
+async function api(url,o={}){
+  const h={"X-Device-Id":dev(),...(o.headers||{})},t=localStorage.getItem(TK);if(t)h.Authorization="Bearer "+t;
+  try{const r=await fetch(url,{...o,headers:h});const x=await r.text();let j;
+    try{j=JSON.parse(x)}catch{return{ok:false,error:"Le serveur ne répond pas correctement. Réessaie dans un instant."}}
+    if(r.status===401&&t){localStorage.removeItem(TK);showGate()}return j}
+  catch{return{ok:false,error:"Connexion impossible. Vérifie ton réseau."}}
+}
+const post=(u,b)=>api(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});
+
+async function handleGoogleLogin(resp){
+  $("gateErr").classList.remove("show");
+  const d=await post("/api/auth/google",{credential:resp.credential});
+  if(!d.ok){say($("gateErr"),d.error||"Connexion refusée.","er");return}
+  localStorage.setItem(TK,d.token);showApp(d.user)
+}
+window.handleGoogleLogin=handleGoogleLogin;
+function initGoogle(){
+  if(!cfg.google_client_id){$("gbtn").innerHTML='<p class="al er show">Connexion Google non configurée. Contacte l\'administrateur.</p>';return}
+  google.accounts.id.initialize({client_id:cfg.google_client_id,callback:handleGoogleLogin});
+  google.accounts.id.renderButton($("gbtn"),{theme:"filled_black",size:"large",shape:"pill",text:"continue_with"});
+}
+function showGate(){$("gate").style.display="flex";$("app").style.display="none";$("navbar").classList.add("hid")}
+function showApp(u){
+  me=u;$("gate").style.display="none";$("app").style.display="block";$("navbar").classList.remove("hid");
+  $("hello").textContent="Salut, "+(u.name||u.email.split("@")[0]);
+  $("pfName").textContent=u.name||u.email.split("@")[0];$("pfEmail").textContent=u.email;$("pfAv").textContent=(u.name||u.email)[0].toUpperCase();
+  loadOrders();loadNotifs();loadGifts();loadAnnouncements();renderCartBadge()
+}
+
+function nav(name){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
+  $("p"+name).classList.add("on");
+  document.querySelectorAll(".nb").forEach(b=>b.classList.toggle("on",b.dataset.nav===name));
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-nav]");if(b)nav(b.dataset.nav)});
+
+function inCart(oid){return cart.some(c=>c.option_id===oid)}
+function drawCats(){
+  const order=["panel","vpn","whatsapp","custom"];
+  $("cats").innerHTML=order.map(cat=>{
+    const ps=cfg.products.filter(p=>p.category===cat);
+    if(!ps.length)return"";
+    const note=cat==="vpn"?'<p class="mu" style="margin-bottom:10px">Les VPN n\'ont pas de clé fixe : c\'est une version. Même format racheté = même version, offre supérieure = version supérieure.</p>':"";
+    return `<div class="catsec"><h3>${CATI[cat]} ${cat==="panel"?"Pass Panel":cat==="vpn"?"VPN":cat==="whatsapp"?"Bot WhatsApp":"Autres"}</h3>${note}
+    ${ps.map(p=>`<div class="cat"><div class="name">${esc(p.name)}</div>
+     <div class="desc">${esc(p.description)} — ${esc(p.compat)}${p.vip?' · <b style="color:var(--mv2)">⭐ VIP Pro</b>':""}</div>
+     <div class="opts">${p.options.map(o=>`<div class="opt ${inCart(o.id)?"added":""}" data-oid="${o.id}" data-name="${esc(p.name)}" data-label="${esc(o.label)}" data-price="${o.price_htg}">${esc(o.label)}<b>${o.price_htg} HTG</b></div>`).join("")}</div></div>`).join("")}</div>`;
+  }).join("");
+}
+$("cats").onclick=e=>{
+  const o=e.target.closest("[data-oid]");if(!o)return;
+  const oid=+o.dataset.oid,i=cart.findIndex(c=>c.option_id===oid);
+  if(i>-1)cart.splice(i,1);else cart.push({option_id:oid,name:o.dataset.name,label:o.dataset.label,price:+o.dataset.price});
+  saveCart();drawCats();renderCartBadge();
+  if(i===-1)openCart();
+};
+function renderCartBadge(){const n=cart.length;[$("cartBdgTop")].forEach(b=>{b.textContent=n;b.classList.toggle("on",n>0)})}
+function openCart(){
+  $("cartLines").innerHTML=cart.length?cart.map((c,i)=>`<div class="cartline"><div><b>${esc(c.name)}</b><div class="mu" style="font-size:.78rem">${esc(c.label)} · ${c.price} HTG</div></div><button data-rm="${i}">✕</button></div>`).join("")
+    :'<p class="mu">Ton panier est vide. Ajoute un produit dans l\'onglet Commandes.</p>';
+  $("cartTotal").textContent=cart.reduce((s,c)=>s+c.price,0)+" HTG";
+  $("shC").classList.add("on");
+}
+$("cartLines").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){cart.splice(+b.dataset.rm,1);saveCart();openCart();drawCats();renderCartBadge()}};
+$("bCart").onclick=openCart;
+document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)s.classList.remove("on")}));
+
+async function loadConfig(){
+  const d=await api("/api/config");if(!d.ok)return;cfg=d;
+  $("nat").textContent=d.natcash_number;$("tgLink").href=d.telegram_url;$("tgLink").textContent="✈️ Contacter @"+d.telegram_username;
+  if(d.announcement){$("ann").textContent="📢 "+d.announcement;$("ann").classList.remove("hid")}
+  if(d.tuto_video){$("tutoLink").href=d.tuto_video;$("tutoBox").classList.remove("hid")}
+  $("supportNote").textContent=d.support_note||"";
+  drawCats();initGoogle();
+}
+
+async function loadOrders(){
+  const d=await api("/api/orders");if(!d.ok)return;
+  $("sumL").textContent=`${d.summary.count} commande(s) · ${d.summary.paid_htg} HTG payé`;
+  $("ol").innerHTML=d.orders.length?d.orders.map(o=>`<div class="item"><div class="row"><b>${esc(o.order_code)}</b><span class="b s-${o.status}">${SL[o.status]}</span></div>
+   <div class="mu" style="margin:4px 0">${o.items.map(i=>esc(i.product_name)+" ("+esc(i.option_label)+")").join(", ")} · ${o.total_htg} HTG</div>
+   <div class="mu" style="font-size:.74rem">${esc(o.created_ht)} (heure d'Haïti)</div>
+   ${o.status==="rejected"?`<div style="color:#ffb3bb;margin-top:6px">${esc(o.reject_reason||"Paiement non validé.")}</div>`:""}
+   ${o.status==="to_verify"?'<div class="mu" style="margin-top:6px">Paiement en cours de vérification.</div>':""}
+   ${o.status==="approved"?'<div class="mu" style="margin-top:6px">Approuvée. En attente de ta livraison.</div>':""}
+   ${o.status==="delivered"?o.items.map(i=>`<div class="key">🔑 ${esc(i.product_name)} — ${i.category==="vpn"?"Version":"Clé"} : ${esc(i.delivery_key||"—")}</div>
+     <div class="actions">${i.delivery_key?`<button class="lk" data-copy="${esc(i.delivery_key)}">Copier</button>`:""}${safeUrl(i.delivery_link)?`<a class="lk" target="_blank" rel="noopener" href="${safeUrl(i.delivery_link)}">Ouvrir le lien</a>`:""}${safeUrl(i.delivery_video)?`<a class="lk v" target="_blank" rel="noopener" href="${safeUrl(i.delivery_video)}">Tutoriel</a>`:""}<a class="lk v" target="_blank" rel="noopener" href="${cfg.telegram_url}">Support</a></div>`).join(""):""}</div>`).join(""):'<p class="mu">Aucune commande pour le moment.</p>'
+}
+$("bRf").onclick=loadOrders;
+document.addEventListener("click",async e=>{const c=e.target.closest("[data-copy]");if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent="Copié ✅"}catch{}}});
+$("of").onsubmit=async e=>{
+  e.preventDefault();const tc=$("tc").value.trim(),f=$("ss").files[0];
+  if(!cart.length)return say($("oa"),"Ton panier est vide.","er");
+  if(!/^\d{12}$/.test(tc))return say($("oa"),"Le code de transaction doit avoir 12 chiffres.","er");
+  if(!f)return say($("oa"),"Ajoute la capture d'écran.","er");
+  const fd=new FormData();fd.append("items",JSON.stringify(cart.map(c=>({option_id:c.option_id}))));
+  fd.append("transcode_12",tc);fd.append("screenshot",f);
+  $("bOrd").disabled=true;const d=await api("/api/orders",{method:"POST",body:fd});$("bOrd").disabled=false;
+  if(!d.ok)return say($("oa"),d.error||"Erreur.","er");
+  say($("oa"),`Commande ${d.order_code} envoyée (${d.total_htg} HTG). Elle sera vérifiée par l'administrateur.`);
+  cart=[];saveCart();drawCats();renderCartBadge();$("of").reset();loadOrders();loadNotifs();
+  setTimeout(()=>$("shC").classList.remove("on"),1400);
+};
+
+async function loadNotifs(){
+  const d=await api("/api/notifications");if(!d.ok)return;
+  const b=$("bdg");b.textContent=d.unread;b.classList.toggle("on",d.unread>0);
+  $("nl").innerHTML=d.items.length?d.items.map(n=>`<div class="item" style="${n.is_read?"opacity:.6":""}"><b>${esc(n.title)}</b><div class="mu" style="margin:3px 0 0">${esc(n.message)}</div>
+   ${(n.items||[]).length?`<div class="actions">${n.items.map(i=>`${i.delivery_key?`<button class="lk" data-copy="${esc(i.delivery_key)}">Copier</button>`:""}${safeUrl(i.delivery_link)?`<a class="lk" target="_blank" rel="noopener" href="${safeUrl(i.delivery_link)}">Ouvrir le lien</a>`:""}${safeUrl(i.delivery_video)?`<a class="lk v" target="_blank" rel="noopener" href="${safeUrl(i.delivery_video)}">Tutoriel</a>`:""}`).join("")}<a class="lk v" target="_blank" rel="noopener" href="${cfg.telegram_url}">Support</a></div>`:""}
+   <div class="mu" style="font-size:.7rem;margin-top:4px">${esc(n.created_ht)}</div></div>`).join(""):'<p class="mu">Aucune notification.</p>'
+}
+$("bBell").onclick=()=>{$("shN").classList.add("on");loadNotifs()};
+$("bRead").onclick=async()=>{await post("/api/notifications/read");loadNotifs()};
+$("bPro").onclick=()=>$("shP").classList.add("on");
+$("bOut").onclick=async()=>{await post("/api/auth/logout");localStorage.removeItem(TK);location.reload()};
+
+async function loadGifts(){
+  const d=await api("/api/gifts");if(!d.ok)return;
+  $("gl").innerHTML=d.gifts.length?d.gifts.map(g=>`<div class="item"><b>${esc(g.title)}</b><p class="mu" style="margin:5px 0">${esc(g.description)}</p>
+   ${g.claimed?`<div class="key">🔑 ${esc(g.key||"—")}</div><div class="actions">${g.key?`<button class="lk" data-copy="${esc(g.key)}">Copier</button>`:""}${safeUrl(g.link)?`<a class="lk" target="_blank" rel="noopener" href="${safeUrl(g.link)}">Ouvrir le lien</a>`:""}${safeUrl(g.video)?`<a class="lk v" target="_blank" rel="noopener" href="${safeUrl(g.video)}">Tutoriel</a>`:""}</div>`:`<button class="btn sm" data-claim="${g.id}">Récupérer</button>`}</div>`).join(""):'<p class="mu">Aucun cadeau pour le moment. Reviens bientôt 🎁</p>'
+}
+$("gl").onclick=async e=>{const b=e.target.closest("[data-claim]");if(!b)return;const d=await post(`/api/gifts/${b.dataset.claim}/claim`);if(!d.ok)alert(d.error);loadGifts();loadNotifs()};
+
+async function loadAnnouncements(){
+  const d=await api("/api/announcements");if(!d.ok)return;
+  $("anl").innerHTML=d.items.length?d.items.map(a=>`<div class="item"><p>${esc(a.message)}</p><div class="mu" style="font-size:.72rem;margin-top:6px">${esc(a.created_ht)}</div></div>`).join(""):'<p class="mu">Aucune annonce pour le moment.</p>'
+}
+
+showGate();loadConfig();
+(async()=>{if(localStorage.getItem(TK)){const d=await api("/api/auth/me");if(d.authenticated)showApp(d.user);else localStorage.removeItem(TK)}})();
+setInterval(()=>{if(me)loadNotifs()},30000);
+</script>
+</body>
+</html>
